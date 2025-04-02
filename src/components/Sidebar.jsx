@@ -1,36 +1,40 @@
-
-
-
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Cookies from "js-cookie";
-import { Button, Modal,   } from "antd";
-
+import { Button, Modal } from "antd";
+import { checkTokenExpiry } from "../custom-hooks/authService";
 
 export default function Sidebar({ role }) {
   const [activeMenuItem, setActiveMenuItem] = useState("Dashboard");
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(window.innerWidth < 768);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
+    window.innerWidth < 768
+  );
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
-
+  const [countdown, setCountdown] = useState(120);
 
   const menuItems = [
     { name: "Dashboard", icon: "fi-rr-dashboard", url: "/dashboard" },
     { name: "Task /Todo", icon: "fi-rr-clipboard-list", url: "/taskview" },
     { name: "Meeting", icon: "fi-rr-meeting-alt", url: "/meeting" },
-    { name: "Notice", icon: "fi-rr-bell-notification-social-media", url: "/notice" },
+    {
+      name: "Notice",
+      icon: "fi-rr-bell-notification-social-media",
+      url: "/notice",
+    },
     { name: "Setting", icon: "fi-rr-settings", url: "/profile" },
     { name: "Category", icon: "fi-rr-dashboard", url: "/category" },
     { name: "Logout", icon: "fi-rr-exit" },
   ];
 
   if (role === "Admin") {
-    menuItems.splice(2, 0,  
-      
-    { name: "Employee", icon: "fi-rr-employee-man", url: "/employeelist" },
+    menuItems.splice(
+      2,
+      0,
+
+      { name: "Employee", icon: "fi-rr-employee-man", url: "/employeelist" }
     );
   }
- 
 
   useEffect(() => {
     const handleResize = () => {
@@ -68,20 +72,46 @@ export default function Sidebar({ role }) {
     setIsModalOpen(false);
   };
 
+  // Function to start the countdown
+  const startCountdown = () => {
+    let timer = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          handleLogout(); // Time finish hone pe logout
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  };
+
+  // Open modal and start countdown
+  const handleSessionExpireWarning = (forceLogout = false) => {
+    if (forceLogout) {
+      handleLogout();
+    } else {
+      setIsModalOpen(true);
+      startCountdown();
+    }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => checkTokenExpiry(handleSessionExpireWarning), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleLogout = () => {
     // Remove cookies properly with explicit domain & path
     Cookies.remove("token", { path: "/", domain: "localhost" });
     Cookies.remove("role", { path: "/", domain: "localhost" });
     Cookies.remove("userId", { path: "/", domain: "localhost" });
     // Cookies.remove("baseUrl", { path: "/", domain: "localhost" });
-  
-    // Clear localStorage
+
     localStorage.removeItem("user");
-  
-    // Redirect to login page
+
     navigate("/");
-  
-    // Reload to ensure fresh state
+
     window.location.reload();
   };
 
@@ -110,7 +140,9 @@ export default function Sidebar({ role }) {
             >
               <div
                 className={`h-10 w-10 flex justify-center items-center text-2xl rounded-lg p-1 shadow-[5px_5px_10px_#613aebdb,-5px_-5px_10px_#ffffff] ${
-                  activeMenuItem === item.name ? "bg-[#613aebdb]" : "bg-[#613aebdb]"
+                  activeMenuItem === item.name
+                    ? "bg-[#613aebdb]"
+                    : "bg-[#613aebdb]"
                 }`}
               >
                 <i className={`${item.icon} flex text-[#fff]`} />
@@ -125,7 +157,6 @@ export default function Sidebar({ role }) {
             </div>
           ))}
         </ul>
-      
 
         {/* Sidebar Toggle Button */}
         <div className="w-full bg-[#613aebdb] absolute bottom-15 left-0 flex items-center justify-end p-2 md:hidden">
@@ -151,9 +182,7 @@ export default function Sidebar({ role }) {
         </div>
       </div>
 
-    
-
-<Modal
+      <Modal
         open={isModalOpen}
         onCancel={handleCancel}
         footer={null}
@@ -166,7 +195,7 @@ export default function Sidebar({ role }) {
             className="absolute -top-3 -right-3 w-7 h-7 rounded-full bg-gradient-to-r from-[#613AEB] to-blue-700 text-white font-semibold flex justify-center items-center cursor-pointer"
             onClick={handleCancel}
           >
-           X
+            X
           </button>
           <h2 className="text-2xl font-bold text-black mb-4">Logout</h2>
           <div className="w-20 h-20 bg-[#613aeb40] p-2 rounded-full flex justify-center items-center mb-4">
@@ -195,6 +224,20 @@ export default function Sidebar({ role }) {
           >
             Yes
           </button>
+        </div>
+      </Modal>
+
+
+            {/* Token Expiry Modal */}
+            <Modal open={isModalOpen} footer={null} closable={false} centered width={400}>
+        <div className="flex flex-col items-center p-6">
+          <h2 className="text-2xl font-bold text-black mb-4">Session Expiring</h2>
+          <p className="text-gray-600 font-medium text-center mb-4">
+            Your session is expiring in <b>{Math.floor(countdown / 60)}:{(countdown % 60).toString().padStart(2, "0")}</b>.
+          </p>
+          <div className="flex gap-4">
+            <Button type="primary" danger onClick={handleLogout}>Logout Now</Button>
+          </div>
         </div>
       </Modal>
     </div>

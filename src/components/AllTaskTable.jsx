@@ -133,6 +133,7 @@ export default function AllTaskTable() {
                     {task.todo_creator}
                     </td>
                     <td className="px-4 py-2 ">
+                    <Tooltip placement="bottom" title="View" >
                       <button
                         onClick={() => {
                           if (task.id) {
@@ -146,6 +147,7 @@ export default function AllTaskTable() {
                       >
                         <Eye size={14}/>
                       </button>
+                       </Tooltip>
                       {/* <button
                         onClick={() => {
                           setSelectedTask(task);

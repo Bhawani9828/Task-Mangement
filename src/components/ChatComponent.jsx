@@ -158,31 +158,44 @@ const TaskOverviewChart = ({ dashboardData }) => {
           </Pie>
         </PieChart>
 
-        <div className="grid grid-cols-2 lg:flex lg:flex-col gap-3 items-start lg:ml-6 text-base m-auto">
-          <p className="text-gray-700 md:text-lg text-sm font-semibold pb-5">
-            Total Task:{" "}
-            <span className="text-blue-600 md:text-lg text-md font-bold">
-              {dashboardData.total_todo || 0}
-            </span>
-          </p>
-          <p className="text-gray-700 md:text-lg text-sm font-semibold pb-5">
-            Running Task:{" "}
-            <span className="text-green-600 md:text-lg text-md font-bold">
-              {dashboardData.total_todo_running || 0}
-            </span>
-          </p>
-          <p className="text-gray-700 md:text-lg text-sm font-semibold pb-5">
-            Completed:{" "}
-            <span className="text-blue-600 md:text-lg text-md font-bold">
-              {dashboardData.total_todo_complete || 0}
-            </span>
-          </p>
-          <p className="text-gray-700 md:text-lg text-sm font-semibold pb-5">
-            Overdue:{" "}
-            <span className="text-red-600 md:text-lg text-md font-bold">
-              {dashboardData.total_todo_overdue || 0}
-            </span>
-          </p>
+        <div className="grid lg:justify-end grid-cols-2 lg:flex lg:flex-col gap-3 items-start lg:ml-10 text-base m-auto">
+          {[
+            {
+              label: "Total Task",
+              value: dashboardData.total_todo || 0,
+              color: "bg-green-600",
+            },
+            {
+              label: "Running Task",
+              value: dashboardData.total_todo_running || 0,
+              color: "bg-orange-600",
+            },
+            {
+              label: "Completed",
+              value: dashboardData.total_todo_complete || 0,
+              color: "bg-blue-600",
+            },
+            {
+              label: "Overdue",
+              value: dashboardData.total_todo_overdue || 0,
+              color: "bg-yellow-600",
+            },
+          ].map((item, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-3 bg-gray-100 p-3 rounded-lg shadow-md w-full"
+            >
+              <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
+              <p className="text-gray-700 md:text-lg text-sm font-semibold">
+                {item.label}:{" "}
+                <span
+                  className={`${item.color} text-md font-bold text-white px-2 py-1 rounded-md`}
+                >
+                  {item.value}
+                </span>
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </div>

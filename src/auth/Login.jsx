@@ -52,10 +52,12 @@ function Login() {
         Cookies.set("baseUrl", response.data.base_url, { expires: 7 });
 
         localStorage.setItem("user", JSON.stringify(response.data.user));
+        const expiresAt = Date.now() + response.data.expires_in * 1000; 
+        localStorage.setItem("token_expiry", expiresAt);
 
         toast.success(response.data.message);
 
-        // Retrieve FCM token from localStorage
+      
         const fcm_token = localStorage.getItem("FcmToken");
 
         if (fcm_token) {
