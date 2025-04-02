@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import API_ENDPOINTS from "../axios/apiEndpoints";
 import { Edit, Trash2 } from "lucide-react";
 import Swal from "sweetalert2";
-import { Button, Form, Modal, Spin, Input } from "antd";
+import { Button, Form, Modal, Spin, Input, Tooltip } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import Cookies from "js-cookie";
 export default function Notes({ showModal, handleClose }) {
@@ -284,6 +284,7 @@ export default function Notes({ showModal, handleClose }) {
                     </div>
                     {/* {Role === "Admin" && ( */}
                       <div className="flex gap-2">
+                      <Tooltip placement="bottom" title="Edit" >
                         <button
                           onClick={() => handleEditNote(note)}
                           style={{ color: "#2575fc", cursor: "pointer" }}
@@ -291,6 +292,8 @@ export default function Notes({ showModal, handleClose }) {
                         >
                           <Edit size={16} />
                         </button>
+                        </Tooltip>
+                        <Tooltip placement="bottom" title="Delete" >
                         <button
                           onClick={() => handleDeleteNote(note.id)}
                           style={{ color: "red", cursor: "pointer" }}
@@ -298,6 +301,8 @@ export default function Notes({ showModal, handleClose }) {
                         >
                           <Trash2 size={16} />
                         </button>
+          </Tooltip>
+                      
                       </div>
                     {/* )} */}
                   </div>
