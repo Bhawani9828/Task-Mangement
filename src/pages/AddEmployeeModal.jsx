@@ -19,7 +19,7 @@ export default function AddEmployeeModal({ isVisible, onClose }) {
   });
   const navigate = useNavigate();
 
-  // const { allEmployee, isLoading } = useEmployee();
+  
 
   const handleChange = (e) => {
     const { name, value } = e.target;
